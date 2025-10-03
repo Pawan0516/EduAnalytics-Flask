@@ -1,0 +1,16 @@
+S.No,Name,Enroll No,10th %,12th %,Current Semester,Branch,CGPA,Internships,Placement Status
+1,Kunal,CS1001,88,93,2nd,CSE,9.2,1,Not Placed
+2,Priya,CS1002,92,91,6th,CSE,8.9,0,Placed
+3,Kavya,CS1003,74,71,6th,CSE,8.2,0,Not Placed
+4,Kabir,CS1004,72,70,2nd,CSE,7.1,0,Placed
+5,Ishita,CS1005,67,83,6th,CSE,9.1,2,Placed
+6,Vikram,CS1006,85,78,2nd,CSE,7.1,1,Placed
+7,Kavya,CS1007,73,93,2nd,CSE,8.5,2,Placed
+8,Manav,CS1008,72,88,2nd,CSE,8.6,2,Placed
+9,Rohan,CS1009,78,62,2nd,CSE,6.8,1,Placed
+10,Yash,CS1010,87,89,4th,CSE,7.4,1,Placed
+11,Arjun,CS1011,91,72,2nd,CSE,7.6,0,Not Placed
+12,Kavya,CS1012,86,64,2nd,CSE,8.5,1,Not Placed
+13,Neha,CS1013,69,70,8th,CSE,9.0,0,Placed
+14,Ananya,CS1014,82,62,4th,CSE,8.0,0,Placed
+15,Kabir,CS1015,91,88,2nd,CSE,7.7,2,Placed

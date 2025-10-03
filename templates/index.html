@@ -1,0 +1,113 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EduAnalytics — Campus Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="nav">
+    <div class="container">
+      <div class="brand">Edu<span>Analytics</span></div>
+      <nav class="nav-links">
+        <a href="#demo">Analytics</a>
+        <a href="#dataset">Dataset</a>
+      </nav>
+    </div>
+  </header>
+
+  <main style="padding-top:100px">
+    <section id="demo" class="container demo">
+      <h1>Class-wise Analytics Dashboard</h1>
+      <label for="classSelect">Choose Branch:</label>
+      <select id="classSelect">
+        {% for b in branches %}
+        <option value="{{ b }}">{{ b }}</option>
+        {% endfor %}
+      </select>
+      <div class="demo-frame">
+        <canvas id="classChart"></canvas>
+      </div>
+    </section>
+
+    <section id="dataset" class="container dataset">
+      <h2>Dataset Preview</h2>
+      <div class="table-tools">
+        <form id="uploadForm" action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+          <input name="branch" placeholder="Branch name (e.g., CSE)" required>
+          <input type="file" name="file" accept=".csv" required>
+          <button type="submit" class="btn">Upload CSV</button>
+        </form>
+        <div class="download-links">
+          <strong>Download datasets:</strong>
+          {% for b in branches %}
+            <a href="{{ url_for('datasets_static', filename=b + '.csv') }}">{{ b }}</a>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="table-container">
+        <table id="dataTable"></table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  const chartCtx = document.getElementById('classChart').getContext('2d');
+  let classChart = new Chart(chartCtx, {
+    type:'bar',
+    data:{labels:[],datasets:[]},
+    options:{responsive:true}
+  });
+
+  async function loadBranch(branch){
+    const res = await fetch(`/api/dataset/${branch}`);
+    if (!res.ok){ alert('Dataset not found'); return; }
+    const rows = await res.json();
+    const headers = rows[0];
+    const data = rows.slice(1);
+
+    // populate table
+    const table = document.getElementById("dataTable");
+    table.innerHTML = "";
+    let thead = "<tr>"+headers.map(h=>`<th>${h}</th>`).join("")+"</tr>";
+    let tbody = data.map(r=>"<tr>"+r.map(c=>`<td>${c}</td>`).join("")+"</tr>").join("");
+    table.innerHTML = thead + tbody;
+
+    // update chart
+    const cgpas = data.map(r=>parseFloat(r[7]));
+    const placed = data.filter(r=>r[9]==="Placed").length;
+    const notPlaced = data.length - placed;
+    classChart.data.labels = ["Avg CGPA","Placed","Not Placed"];
+    classChart.data.datasets = [{
+      label: branch,
+      data: [ (cgpas.reduce((a,b)=>a+b,0)/cgpas.length).toFixed(2), placed, notPlaced],
+      backgroundColor:["#7c3aed","#06b6d4","#f43f5e"]
+    }];
+    classChart.update();
+  }
+
+  document.getElementById("classSelect").addEventListener("change", e=>{
+    loadBranch(e.target.value);
+  });
+
+  // initial load
+  const initial = document.getElementById("classSelect").value;
+  if(initial) loadBranch(initial);
+  </script>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-wrap">
+      {% for cat,msg in messages %}
+        <div class="flash {{ cat }}">{{ msg }}</div>
+      {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+</body>
+</html>
